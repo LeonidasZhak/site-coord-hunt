@@ -104,7 +104,12 @@ the mask, how many match a unit, what the dates look like), and how long one sco
 takes on the real mask. The report holds **counts and summaries only**: no coordinates,
 record ids, place names or unit ids, and counts below 5 are shown as `<5`
 (`suppress_below` changes that). Check it against your data-sharing agreement before sharing
-it. `details = TRUE` shows full error messages in your own console; do not share that output.
+it. A problem with a layer's structure or settings is named in the report (a missing id or
+name column, a geometry type that is not supported, no coordinate system, points without a
+radius), using only the file's name and the column names from your own settings; counts of bad
+rows are reported as "some", never as a number. Any other error is withheld, because its text
+could contain a path, an id or a value. `details = TRUE` shows full error messages in your own
+console; do not share that output.
 
 ## Tests
 
@@ -115,6 +120,7 @@ Rscript tests/test_candidates.R
 Rscript tests/test_prepare_data.R
 Rscript tests/test_scoring.R
 Rscript tests/test_data_io.R
+Rscript tests/test_spotlight.R
 ```
 
 ## Status
@@ -131,6 +137,7 @@ The prototype runs on simulated data.
 | Polygons, and points with a radius, converted to weighted candidate cells; overlapping units; automatic placement of single-cell units | |
 | Unmatched or ambiguous names reported, never guessed | |
 | A local check of real inputs that reports counts only | |
+| The chosen location is spotlighted on the entomologist's map (surroundings dimmed, a name label, a brief pulse) | |
 | Located sites shown to entomologists, flagging, modeller review | Multi-user storage |
 | Append-only corrections and flags logs; recompute after each save | |
 | Simulated data (with dates) and tests | |
