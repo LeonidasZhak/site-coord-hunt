@@ -10,7 +10,7 @@ change), **working default** (accepted for now, easy to change), **open**.
 
 | # | Decision | Reason | Status |
 |---|---|---|---|
-| 1 | Value of a record = how much novel environmental space a precise location might add, relative to the sites already located at model resolution. | For an environmental-niche model, a site in conditions we already have in the training sample adds less information; one in novel conditions constrains the response curves. | assumed; revisit if the model objective changes |
+| 1 | Value of a record = how much novel environmental space a precise location might add, relative to the sites already located at model resolution. | For an environmental-niche model, a site in conditions we already have in the training sample adds less information than one in novel conditions. | assumed; revisit if the model objective changes |
 | 2 | The model mask is a raster file, and its cells are the grid. | It ties cells directly to the covariate stack. | decided |
 | 2a | The mask is fixed: the maximal extent of the project, with every resource masked and aligned to it. | Cell IDs are then stable, so they can be stored and used directly without checking for a changing grid. | decided |
 | 3 | Novelty is measured with MESS and SHAPE (Velazco et al.), shown side by side. SHAPE ranks; MESS < 0 flags "outside the observed range of at least one covariate". | MESS cannot see unusual combinations of covariates that are each in range; SHAPE can. | decided |
@@ -25,11 +25,11 @@ change), **working default** (accepted for now, easy to change), **open**.
 | 6e | With a prior in place, ranking is by expected novelty (the weighted mean), with the best cell kept as a diagnostic, and the ranking under a uniform prior is shown alongside for sensitivity. | The best cell ignores the weights, so it rewards improbable cells. Records that would expand the niche most may have a small prior chance, so the user should be able to see which locations depend on the prior. | agreed in principle; not built |
 | 6f | A location given as a point with a size (a facility and its catchment radius, a village with a nominal radius) is turned into a disc of that radius and then treated as a polygon, so its weights are uniform within the disc. A density kernel is not used. | It keeps one rule (6a) for every kind of layer. A kernel would put more weight near the point, but we have no evidence for its shape; a catchment radius is itself a rough statement. It can be added as an option if records with known locations show it predicts them better (the test in 6d). | working default; built (discs); kernel not built |
 
-## Two people, one app
+## Two roles or perspectives in one app
 
 | # | Decision | Reason | Status |
 |---|---|---|---|
-| 7 | One app with a role tab (Modeller / Entomologist). No access control between the tabs. | One codebase, shared scoring and storage. Hiding value is aimed at unconscious drift, not at someone determined to look. | decided |
+| 7 | One app with a role tab (Modeller / Entomologist). No access control between the tabs. | One codebase, shared scoring and storage. Hiding the estimated value from the Entomologist tab is aimed at avoiding unconscious bias, not at someone determined to look. | decided |
 | 8 | Entomologists never see cell value (no novelty colours, scores or cell-level ranking). | If they could, their choice of cell would drift toward cells useful to the model, so the recorded location would no longer be where the sample came from, and the data the model is fitted to would be biased. | decided |
 | 9 | The work list is ordered by location, with no scores. It shows the number of records and the month-and-year span for each location. | Ordering by location is what the prioritisation is for. Count and dates help recall where a site was. | decided |
 | 10 | Entomologists see the sites already located, and can flag one as possibly wrong. Flags go to the modeller view, which can exclude flagged sites from the reference set until reviewed. | A person who knows the area can spot a misplaced site, and a wrongly placed reference site distorts novelty scores for everything else. A flag needs somewhere to go to be useful. | decided; built |
