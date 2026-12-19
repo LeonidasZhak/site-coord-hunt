@@ -65,6 +65,9 @@ chk(fails(build_candidates(layer(c("d", "d"), list(sq(0,1,0,1), sq(1,2,1,2))), m
 chk(fails(build_candidates(layer(c("a", NA), list(sq(0,1,0,1), sq(1,2,1,2))), mask, "id", "nm")), "a missing id is refused")
 nocrs <- layer("a", list(sq(0,1,0,1))); st_crs(nocrs) <- NA
 chk(fails(build_candidates(nocrs, mask, "id", "nm")), "a polygon layer with no CRS is refused")
+# GeoPackage stores a missing CRS as "Undefined Cartesian", which must be refused too
+gp <- tempfile(fileext = ".gpkg"); suppressWarnings(st_write(nocrs, gp, quiet = TRUE))
+chk(fails(build_candidates(st_read(gp, quiet = TRUE), mask, "id", "nm")), "a layer stored with an undefined CRS is refused")
 # a layer in another coordinate system is transformed to the mask's
 ll <- st_transform(layer(c("a", "b"), list(sq(0, 2, 0, 2), sq(1, 3, 1, 3))), 4326)
 tr <- build_candidates(ll, mask, "id", "nm")
@@ -110,10 +113,10 @@ chk(fails(check_candidates(good[, c("unit_id", "cell_id")], gu, mask)), "a missi
 dir <- tempfile(); dir.create(dir)
 rep <- write_candidate_files(list(list(polygons = layer(c("tiny", "wide"), list(sq(0.2,0.8,0.2,0.8), sq(0.5,2.5,0,1))),
                                        id_col = "id", name_col = "nm", prefix = "p")), mask, dir)
-chk(all(file.exists(file.path(dir, c("candidates.csv", "units.csv", "admin.gpkg")))), "all three files are written")
+chk(all(file.exists(file.path(dir, c("candidates.csv", "units.csv", "location_units.gpkg")))), "all three files are written")
 back <- read.csv(file.path(dir, "candidates.csv"), colClasses = c(unit_id = "character"))
 chk(isTRUE(check_candidates(back, read.csv(file.path(dir, "units.csv"), colClasses = c(unit_id = "character")), mask)), "written files pass the check")
-out <- st_read(file.path(dir, "admin.gpkg"), quiet = TRUE)
+out <- st_read(file.path(dir, "location_units.gpkg"), quiet = TRUE)
 chk(setequal(out$unit_id, c("p:tiny", "p:wide")) && all(c("unit_name", "layer") %in% names(out)), "outlines carry unit_id for the map")
 
 cat("All candidate tests passed\n")
